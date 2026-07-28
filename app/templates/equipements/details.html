@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block titre %}{{ equipement.nom }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-1"><i class="bi bi-tools me-2"></i>{{ equipement.nom }}</h3>
+            <p class="text-muted mb-0">Code: <strong>{{ equipement.code }}</strong> | Seriel: {{ equipement.numero_serie or 'N/A' }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('equipements.modifier', id=equipement.id) }}" class="btn btn-warning"><i class="bi bi-pencil"></i> Modifier</a>
+            <a href="{{ url_for('equipements.liste') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+        </div>
+    </div>
+
+    <!-- Status Card -->
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3 text-center">
+                            <div class="kpi-icon bg-{{ 'success' if equipement.statut == 'operationnel' else 'danger' if equipement.statut == 'en_panne' else 'warning' }} mx-auto mb-2" style="width:64px;height:64px;border-radius:16px;">
+                                <i class="bi bi-{{ 'check-circle' if equipement.statut == 'operationnel' else 'exclamation-circle' if equipement.statut == 'en_panne' else 'gear' }} fs-2 text-white"></i>
+                            </div>
+                            <span class="badge bg-{{ 'success' if equipement.statut == 'operationnel' else 'danger' if equipement.statut == 'en_panne' else 'warning' if equipement.statut == 'maintenance' else 'secondary' }} fs-6">
+                                {{ equipement.statut }}
+                            </span>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <h3 class="text-primary mb-0 fw-bold">{{ equipement.mtbf() }} <small class="fs-6 fw-normal text-muted">h</small></h3>
+                                    <small class="text-muted">MTBF</small>
+                                </div>
+                                <div class="col-4">
+                                    <h3 class="text-warning mb-0 fw-bold">{{ equipement.mttr() }} <small class="fs-6 fw-normal text-muted">h</small></h3>
+                                    <small class="text-muted">MTTR</small>
+                                </div>
+                                <div class="col-4">
+                                    <h3 class="text-success mb-0 fw-bold">{{ equipement.disponibilite() }}<small class="fs-6 fw-normal text-muted">%</small></h3>
+                                    <small class="text-muted">Disponibilite</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent"><h5 class="mb-0"><i class="bi bi-info-circle"></i> Informations generales</h5></div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-2"><strong>Type:</strong> {{ equipement.type or '-' }}</div>
+                        <div class="col-md-6 mb-2"><strong>Marque:</strong> {{ equipement.marque or '-' }}</div>
+                        <div class="col-md-6 mb-2"><strong>Modele:</strong> {{ equipement.modele or '-' }}</div>
+                        <div class="col-md-6 mb-2"><strong>Numero serie:</strong> {{ equipement.numero_serie or '-' }}</div>
+                        <div class="col-md-6 mb-2"><strong>Localisation:</strong> {{ equipement.localisation or '-' }}</div>
+                        <div class="col-md-6 mb-2"><strong>Date installation:</strong> {{ equipement.date_installation.strftime('%d/%m/%Y') if equipement.date_installation else '-' }}</div>
+                        <div class="col-md-6 mb-2"><strong>Fournisseur:</strong> {{ equipement.fournisseur.nom if equipement.fournisseur else '-' }}</div>
+                    </div>
+                    {% if equipement.description %}
+                    <hr>
+                    <p><strong>Description:</strong><br>{{ equipement.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent"><h5 class="mb-0"><i class="bi bi-clock-history"></i> Historique des interventions</h5></div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Titre</th>
+                                <th>Type</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th>Cout</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in equipement.interventions %}
+                            <tr>
+                                <td><a href="{{ url_for('interventions.details', id=i.id) }}">{{ i.titre[:30] }}</a></td>
+                                <td><span class="badge bg-{{ 'info' if i.type == 'preventive' else 'danger' }}">{{ i.type }}</span></td>
+                                <td><span class="badge bg-{{ i.statut_classe }}">{{ i.statut }}</span></td>
+                                <td><small>{{ i.date_creation.strftime('%d/%m/%Y') if i.date_creation else '-' }}</small></td>
+                                <td>{{ i.cout_total }} €</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-muted text-center">Aucune intervention</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent"><h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Pannes recentes</h5></div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for p in equipement.pannes[:5] %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <small>{{ p.description[:30] }}{% if p.description|length > 30 %}...{% endif %}</small>
+                                <br><small class="text-muted">{{ p.date_signalement.strftime('%d/%m/%Y') if p.date_signalement else '' }}</small>
+                            </div>
+                            <span class="badge bg-{{ 'success' if p.statut == 'resolue' else 'danger' }}">{{ p.statut }}</span>
+                        </li>
+                        {% else %}
+                        <li class="list-group-item text-muted text-center">Aucune panne</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent"><h5 class="mb-0"><i class="bi bi-calendar-check"></i> Maintenances</h5></div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for m in equipement.maintenances[:5] %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ m.titre[:25] }}</span>
+                            <small class="text-{{ 'danger' if m.est_en_retard() else 'success' }}">
+                                {{ m.prochaine_date.strftime('%d/%m/%Y') if m.prochaine_date else '' }}
+                            </small>
+                        </li>
+                        {% else %}
+                        <li class="list-group-item text-muted text-center">Aucune maintenance</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block titre %}Equipements{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0"><i class="bi bi-tools"></i> Equipements</h3>
+        <div>
+            <a href="{{ url_for('equipements.ajouter') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="mb-3">
+                <form class="row g-2" method="GET">
+                    <div class="col-auto">
+                        <select name="statut" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">Tous les statuts</option>
+                            <option value="operationnel" {{ 'selected' if request.args.get('statut') == 'operationnel' }}>Operationnel</option>
+                            <option value="en_panne" {{ 'selected' if request.args.get('statut') == 'en_panne' }}>En panne</option>
+                            <option value="maintenance" {{ 'selected' if request.args.get('statut') == 'maintenance' }}>En maintenance</option>
+                            <option value="hors_service" {{ 'selected' if request.args.get('statut') == 'hors_service' }}>Hors service</option>
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <input type="text" name="recherche" class="form-control form-control-sm" placeholder="Rechercher..." value="{{ request.args.get('recherche', '') }}">
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover datatable">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Nom</th>
+                            <th>Type</th>
+                            <th>Localisation</th>
+                            <th>Statut</th>
+                            <th>MTBF</th>
+                            <th>Disponibilite</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in equipements %}
+                        <tr>
+                            <td><strong>{{ e.code }}</strong></td>
+                            <td><a href="{{ url_for('equipements.details', id=e.id) }}">{{ e.nom }}</a></td>
+                            <td>{{ e.type or '-' }}</td>
+                            <td>{{ e.localisation or '-' }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if e.statut == 'operationnel' else 'danger' if e.statut == 'en_panne' else 'warning' if e.statut == 'maintenance' else 'secondary' }}">
+                                    {{ e.statut }}
+                                </span>
+                            </td>
+                            <td>{{ e.mtbf() }} h</td>
+                            <td>{{ e.disponibilite() }} %</td>
+                            <td>
+                                <a href="{{ url_for('equipements.details', id=e.id) }}" class="btn btn-sm btn-outline-info" title="Details"><i class="bi bi-eye"></i></a>
+                                <a href="{{ url_for('equipements.modifier', id=e.id) }}" class="btn btn-sm btn-outline-warning" title="Modifier"><i class="bi bi-pencil"></i></a>
+                                <a href="{{ url_for('equipements.supprimer', id=e.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer cet equipement ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

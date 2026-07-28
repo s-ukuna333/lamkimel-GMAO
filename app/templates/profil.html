@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titre %}Profil{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <h3 class="mb-4"><i class="bi bi-person-circle"></i> Mon profil</h3>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Nom complet</label>
+                            <input type="text" name="nom" class="form-control" value="{{ current_user.nom }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ current_user.email }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Telephone</label>
+                            <input type="text" name="telephone" class="form-control" value="{{ current_user.telephone or '' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nouveau mot de passe (laisser vide pour conserver)</label>
+                            <input type="password" name="password" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Enregistrer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Informations</h5>
+                    <p><strong>Nom d'utilisateur:</strong> {{ current_user.username }}</p>
+                    <p><strong>Role:</strong>
+                        <span class="badge bg-{{ 'danger' if current_user.role == 'admin' else 'primary' if current_user.role == 'responsable' else 'success' }}">
+                            {{ {'admin':'Administrateur','responsable':'Responsable','technicien':'Technicien'}[current_user.role] }}
+                        </span>
+                    </p>
+                    <p><strong>Membre depuis:</strong> {{ current_user.date_creation.strftime('%d/%m/%Y') if current_user.date_creation else '-' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

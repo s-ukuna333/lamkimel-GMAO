@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block titre %}Stock - {{ piece.nom }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-1"><i class="bi bi-box"></i> {{ piece.nom }}</h3>
+            <p class="text-muted mb-0">Reference: <strong>{{ piece.reference }}</strong> | Code barre: <code>{{ piece.code_barre or 'N/A' }}</code></p>
+        </div>
+        <div class="text-end">
+            <h4 class="mb-0">Stock: <span class="text-{{ 'danger' if piece.est_bas() else 'warning' if piece.est_critique() else 'success' }}">{{ piece.quantite_stock }}</span></h4>
+            <small class="text-muted">Seuil: {{ piece.seuil_alerte }} | Min: {{ piece.quantite_minimale }}</small>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent"><h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Mouvement de stock</h5></div>
+                <div class="card-body">
+                    <div class="mb-3 p-3" style="background: var(--surface); border-radius: 12px; border: 1px solid var(--border);">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <h5 class="text-success mb-0">{{ piece.quantite_stock }}</h5>
+                                <small class="text-muted">Stock actuel</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 class="text-info mb-0">{{ piece.prix_unitaire }} €</h5>
+                                <small class="text-muted">Prix unitaire</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 class="text-primary mb-0">{{ piece.valeur_stock() }} €</h5>
+                                <small class="text-muted">Valeur stock</small>
+                            </div>
+                        </div>
+                    </div>
+                    <form method="POST" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Type de mouvement</label>
+                            <select name="type_mouvement" class="form-select" required>
+                                <option value="entree">Entree (+)</option>
+                                <option value="sortie">Sortie (-)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Quantite</label>
+                            <input type="number" name="quantite" class="form-control" min="1" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description / Motif</label>
+                            <input type="text" name="description" class="form-control" placeholder="Ex: Commande fournisseur, utilisation intervention...">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-save"></i> Enregistrer le mouvement</button>
+                        </div>
+                    </form>
+                    {% if piece.est_bas() %}
+                    <div class="alert alert-warning mt-3 mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Stock bas! ({{ piece.quantite_stock }}/{{ piece.seuil_alerte }})
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Historique des mouvements</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Quantite</th>
+                                    <th>Stock apres</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set running_stock = piece.quantite_stock %}
+                                {% for m in mouvements | reverse %}
+                                {% if m.type_mouvement == 'sortie' %}
+                                    {% set running_stock = running_stock + m.quantite %}
+                                {% else %}
+                                    {% set running_stock = running_stock - m.quantite %}
+                                {% endif %}
+                                <tr>
+                                    <td><small>{{ m.date.strftime('%d/%m/%Y %H:%M') if m.date else '-' }}</small></td>
+                                    <td><span class="badge bg-{{ 'success' if m.type_mouvement == 'entree' else 'danger' }}">{{ m.type_mouvement }}</span></td>
+                                    <td><strong>{{ m.quantite }}</strong></td>
+                                    <td>{{ running_stock }}</td>
+                                    <td><small>{{ m.description or '-' }}</small></td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="5" class="text-muted text-center py-4">Aucun mouvement enregistre</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% if pagination and pagination.pages > 1 %}
+                <div class="card-footer bg-transparent">
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0 justify-content-center">
+                            {% for p in range(1, pagination.pages + 1) %}
+                            <li class="page-item {{ 'active' if p == pagination.page }}">
+                                <a class="page-link" href="{{ url_for('pieces.stock', id=piece.id, page=p) }}">{{ p }}</a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

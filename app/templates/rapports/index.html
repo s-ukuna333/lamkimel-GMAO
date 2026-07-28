@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block titre %}Rapports{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <h3 class="mb-4"><i class="bi bi-file-earmark-bar-graph"></i> Rapports</h3>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent"><h5 class="mb-0"><i class="bi bi-file-earmark-pdf"></i> Generer un rapport</h5></div>
+                <div class="card-body">
+                    <form method="POST" class="row g-3">
+                        {{ form.hidden_tag() }}
+                        <div class="col-12">
+                            <label class="form-label">{{ form.type_rapport.label }}</label>
+                            {{ form.type_rapport(class="form-select") }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.date_debut.label }}</label>
+                            {{ form.date_debut(class="form-control", type="date") }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.date_fin.label }}</label>
+                            {{ form.date_fin(class="form-control", type="date") }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">{{ form.format.label }}</label>
+                            {{ form.format(class="form-select") }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-file-earmark-arrow-down"></i> {{ form.submit.label.text }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent"><h5 class="mb-0"><i class="bi bi-download"></i> Export rapide</h5></div>
+                <div class="card-body">
+                    <p class="text-muted">Export CSV des interventions recentes</p>
+                    <a href="{{ url_for('rapports.exporter_csv', type_rapport='interventions') }}" class="btn btn-outline-success">
+                        <i class="bi bi-file-spreadsheet"></i> Exporter les interventions (CSV)
+                    </a>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-header bg-transparent"><h5 class="mb-0"><i class="bi bi-info-circle"></i> Types de rapports disponibles</h5></div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Interventions
+                            <span class="badge bg-primary">Liste detaillee</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Equipements avec indicateurs
+                            <span class="badge bg-success">MTBF/MTTR/Dispo</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Pannes
+                            <span class="badge bg-danger">Analyse</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Couts de maintenance
+                            <span class="badge bg-warning">Budget</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            MTBF/MTTR par equipement
+                            <span class="badge bg-info">Performance</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

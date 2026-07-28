@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <h3 class="mb-4"><i class="bi bi-clipboard-check"></i> {{ titre }}</h3>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form method="POST" class="row g-3">
+                {{ form.hidden_tag() }}
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.titre.label }}</label>
+                    {{ form.titre(class="form-control") }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.type.label }}</label>
+                    {{ form.type(class="form-select") }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.equipement_id.label }}</label>
+                    {{ form.equipement_id(class="form-select") }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.technicien_id.label }}</label>
+                    {{ form.technicien_id(class="form-select") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.priorite.label }}</label>
+                    {{ form.priorite(class="form-select") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.statut.label }}</label>
+                    {{ form.statut(class="form-select") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.duree.label }}</label>
+                    {{ form.duree(class="form-control") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.cout_main_oeuvre.label }}</label>
+                    {{ form.cout_main_oeuvre(class="form-control") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.cout_pieces.label }}</label>
+                    {{ form.cout_pieces(class="form-control") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.date_debut.label }}</label>
+                    {{ form.date_debut(class="form-control", type="date") }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">{{ form.description.label }}</label>
+                    {{ form.description(class="form-control", rows="3") }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">{{ form.notes.label }}</label>
+                    {{ form.notes(class="form-control", rows="2") }}
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> {{ form.submit.label.text }}</button>
+                    <a href="{{ url_for('interventions.liste') }}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

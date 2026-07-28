@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titre %}Pieces & stocks{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0"><i class="bi bi-box-seam"></i> Pieces de rechange & stocks</h3>
+        <div>
+            <a href="{{ url_for('pieces.ajouter') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter</a>
+            <a href="{{ url_for('pieces.mouvements') }}" class="btn btn-outline-info"><i class="bi bi-arrow-left-right"></i> Mouvements</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="mb-3">
+                <a href="{{ url_for('pieces.liste') }}" class="btn btn-sm {{ 'btn-primary' if not request.args.get('alert') else 'btn-outline-secondary' }}">Toutes</a>
+                <a href="{{ url_for('pieces.liste', alert='1') }}" class="btn btn-sm {{ 'btn-danger' if request.args.get('alert') else 'btn-outline-danger' }}"><i class="bi bi-exclamation-triangle"></i> Stock bas</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover datatable">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Nom</th>
+                            <th>Categorie</th>
+                            <th>Stock</th>
+                            <th>Seuil</th>
+                            <th>Prix unitaire</th>
+                            <th>Fournisseur</th>
+                            <th>Emplacement</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pieces %}
+                        <tr class="{{ 'table-warning' if p.est_bas() }}">
+                            <td><strong>{{ p.reference }}</strong></td>
+                            <td>{{ p.nom }}</td>
+                            <td>{{ p.categorie or '-' }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'danger' if p.est_bas() else 'success' }}">{{ p.quantite_stock }}</span>
+                            </td>
+                            <td>{{ p.seuil_alerte }}</td>
+                            <td>{{ p.prix_unitaire }} €</td>
+                            <td>{{ p.fournisseur.nom if p.fournisseur else '-' }}</td>
+                            <td>{{ p.emplacement or '-' }}</td>
+                            <td>
+                                <a href="{{ url_for('pieces.stock', id=p.id) }}" class="btn btn-sm btn-outline-success" title="Gestion stock"><i class="bi bi-box"></i></a>
+                                <a href="{{ url_for('pieces.modifier', id=p.id) }}" class="btn btn-sm btn-outline-warning" title="Modifier"><i class="bi bi-pencil"></i></a>
+                                <a href="{{ url_for('pieces.supprimer', id=p.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

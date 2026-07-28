@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <h3 class="mb-4"><i class="bi bi-tools"></i> {{ titre }}</h3>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form method="POST" class="row g-3">
+                {{ form.hidden_tag() }}
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.nom.label }}</label>
+                    {{ form.nom(class="form-control") }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.code.label }}</label>
+                    {{ form.code(class="form-control") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.type.label }}</label>
+                    {{ form.type(class="form-control") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.marque.label }}</label>
+                    {{ form.marque(class="form-control") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.modele.label }}</label>
+                    {{ form.modele(class="form-control") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.numero_serie.label }}</label>
+                    {{ form.numero_serie(class="form-control") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.localisation.label }}</label>
+                    {{ form.localisation(class="form-control") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.fournisseur_id.label }}</label>
+                    {{ form.fournisseur_id(class="form-select") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.date_installation.label }}</label>
+                    {{ form.date_installation(class="form-control", type="date") }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.statut.label }}</label>
+                    {{ form.statut(class="form-select") }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">{{ form.description.label }}</label>
+                    {{ form.description(class="form-control", rows="3") }}
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> {{ form.submit.label.text }}</button>
+                    <a href="{{ url_for('equipements.liste') }}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

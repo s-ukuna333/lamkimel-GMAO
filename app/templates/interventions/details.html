@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block titre %}{{ intervention.titre }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0"><i class="bi bi-clipboard-check"></i> {{ intervention.titre }}</h3>
+        <div>
+            <a href="{{ url_for('interventions.modifier', id=intervention.id) }}" class="btn btn-warning"><i class="bi bi-pencil"></i> Modifier</a>
+            {% if intervention.statut != 'termine' %}
+            <a href="{{ url_for('interventions.terminer', id=intervention.id) }}" class="btn btn-success"><i class="bi bi-check-lg"></i> Terminer</a>
+            {% endif %}
+            <a href="{{ url_for('interventions.liste') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-transparent"><h5 class="mb-0">Informations</h5></div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-2"><strong>Equipement:</strong> {{ intervention.equipement.nom if intervention.equipement else '-' }}</div>
+                        <div class="col-md-6 mb-2"><strong>Technicien:</strong> {{ intervention.technicien_user.nom if intervention.technicien_user else 'Non assigne' }}</div>
+                        <div class="col-md-4 mb-2"><strong>Type:</strong> <span class="badge bg-{{ 'info' if intervention.type == 'preventive' else 'danger' }}">{{ intervention.type }}</span></div>
+                        <div class="col-md-4 mb-2"><strong>Priorite:</strong> <span class="badge bg-{{ intervention.priorite_classe }}">{{ intervention.priorite }}</span></div>
+                        <div class="col-md-4 mb-2"><strong>Statut:</strong> <span class="badge bg-{{ intervention.statut_classe }}">{{ intervention.statut }}</span></div>
+                        <div class="col-md-6 mb-2"><strong>Date creation:</strong> {{ intervention.date_creation.strftime('%d/%m/%Y %H:%M') if intervention.date_creation else '-' }}</div>
+                        <div class="col-md-6 mb-2"><strong>Duree:</strong> {{ intervention.duree or '-' }} h</div>
+                        <div class="col-md-6 mb-2"><strong>Cout main-d'oeuvre:</strong> {{ intervention.cout_main_oeuvre or 0 }} €</div>
+                        <div class="col-md-6 mb-2"><strong>Cout pieces:</strong> {{ intervention.cout_pieces or 0 }} €</div>
+                        <div class="col-12"><strong>Cout total:</strong> <strong>{{ intervention.cout_total }} €</strong></div>
+                    </div>
+                    <hr>
+                    <p><strong>Description:</strong><br>{{ intervention.description or 'Aucune description' }}</p>
+                    {% if intervention.notes %}<p><strong>Notes:</strong><br>{{ intervention.notes }}</p>{% endif %}
+                    {% if intervention.rapport %}<p><strong>Rapport:</strong><br>{{ intervention.rapport }}</p>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-transparent"><h5 class="mb-0">Pieces utilisees</h5></div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for ip in pieces %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ ip.piece.nom if ip.piece else 'Piece' }}</span>
+                            <span class="badge bg-primary">x{{ ip.quantite }}</span>
+                        </li>
+                        {% else %}
+                        <li class="list-group-item text-muted">Aucune piece utilisee</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <form method="POST" action="{{ url_for('interventions.ajouter_piece', id=intervention.id) }}" class="row g-1">
+                        <div class="col-7">
+                            <select name="piece_id" class="form-select form-select-sm" required>
+                                <option value="">Choisir...</option>
+                                {% for p in PieceRechange.query.filter_by(actif=True).all() %}
+                                <option value="{{ p.id }}">{{ p.nom }} (stock: {{ p.quantite_stock }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-3">
+                            <input type="number" name="quantite" class="form-control form-control-sm" value="1" min="1">
+                        </div>
+                        <div class="col-2">
+                            <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-plus"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent"><h5 class="mb-0">Pannes liees</h5></div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for p in intervention.pannes %}
+                        <li class="list-group-item">
+                            <small>{{ p.description[:30] }}</small>
+                            <span class="badge bg-{{ 'success' if p.statut == 'resolue' else 'danger' }}">{{ p.statut }}</span>
+                        </li>
+                        {% else %}
+                        <li class="list-group-item text-muted">Aucune panne liee</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

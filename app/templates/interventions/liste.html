@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titre %}Interventions{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0"><i class="bi bi-clipboard-check"></i> Interventions</h3>
+        <div>
+            <a href="{{ url_for('interventions.ajouter') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouvelle intervention</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form class="row g-2 mb-3" method="GET">
+                <div class="col-auto">
+                    <select name="statut" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Tous les statuts</option>
+                        <option value="planifiee" {{ 'selected' if request.args.get('statut') == 'planifiee' }}>Planifiee</option>
+                        <option value="en_cours" {{ 'selected' if request.args.get('statut') == 'en_cours' }}>En cours</option>
+                        <option value="termine" {{ 'selected' if request.args.get('statut') == 'termine' }}>Terminee</option>
+                        <option value="annulee" {{ 'selected' if request.args.get('statut') == 'annulee' }}>Annulee</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <select name="equipement_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Tous les equipements</option>
+                        {% for e in equipements %}
+                        <option value="{{ e.id }}" {{ 'selected' if request.args.get('equipement_id')|string == e.id|string }}>{{ e.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <input type="text" name="recherche" class="form-control form-control-sm" placeholder="Rechercher..." value="{{ request.args.get('recherche', '') }}">
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover datatable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Titre</th>
+                            <th>Equipement</th>
+                            <th>Type</th>
+                            <th>Priorite</th>
+                            <th>Statut</th>
+                            <th>Technicien</th>
+                            <th>Date</th>
+                            <th>Cout</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in interventions %}
+                        <tr>
+                            <td>#{{ i.id }}</td>
+                            <td><a href="{{ url_for('interventions.details', id=i.id) }}">{{ i.titre[:30] }}</a></td>
+                            <td>{{ i.equipement.nom if i.equipement else '-' }}</td>
+                            <td><span class="badge bg-{{ 'info' if i.type == 'preventive' else 'danger' }}">{{ i.type }}</span></td>
+                            <td><span class="badge bg-{{ i.priorite_classe }}">{{ i.priorite }}</span></td>
+                            <td><span class="badge bg-{{ i.statut_classe }}">{{ i.statut }}</span></td>
+                            <td>{{ i.technicien_user.nom if i.technicien_user else '-' }}</td>
+                            <td><small>{{ i.date_creation.strftime('%d/%m/%Y') if i.date_creation else '-' }}</small></td>
+                            <td>{{ i.cout_total }} €</td>
+                            <td>
+                                <a href="{{ url_for('interventions.details', id=i.id) }}" class="btn btn-sm btn-outline-info" title="Details"><i class="bi bi-eye"></i></a>
+                                <a href="{{ url_for('interventions.modifier', id=i.id) }}" class="btn btn-sm btn-outline-warning" title="Modifier"><i class="bi bi-pencil"></i></a>
+                                {% if i.statut != 'termine' %}
+                                <a href="{{ url_for('interventions.terminer', id=i.id) }}" class="btn btn-sm btn-outline-success" title="Terminer"><i class="bi bi-check-lg"></i></a>
+                                {% endif %}
+                                <a href="{{ url_for('interventions.supprimer', id=i.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

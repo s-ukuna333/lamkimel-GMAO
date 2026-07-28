@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titre %}Utilisateurs{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0"><i class="bi bi-shield-lock"></i> Gestion des utilisateurs</h3>
+        <a href="{{ url_for('utilisateurs.ajouter') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter</a>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Nom d'utilisateur</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Telephone</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in utilisateurs %}
+                        <tr>
+                            <td>{{ u.nom }}</td>
+                            <td><code>{{ u.username }}</code></td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'danger' if u.role == 'admin' else 'primary' if u.role == 'responsable' else 'success' }}">
+                                    {{ {'admin':'Administrateur','responsable':'Responsable','technicien':'Technicien'}[u.role] }}
+                                </span>
+                            </td>
+                            <td>{{ u.telephone or '-' }}</td>
+                            <td><span class="badge bg-{{ 'success' if u.actif else 'secondary' }}">{{ 'Actif' if u.actif else 'Inactif' }}</span></td>
+                            <td>
+                                <a href="{{ url_for('utilisateurs.modifier', id=u.id) }}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                                {% if u.id != current_user.id %}
+                                <a href="{{ url_for('utilisateurs.supprimer', id=u.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactiver cet utilisateur ?')"><i class="bi bi-person-x"></i></a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

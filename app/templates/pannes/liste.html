@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titre %}Pannes{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Gestion des pannes</h3>
+        <div>
+            <a href="{{ url_for('pannes.ajouter') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Signaler une panne</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form class="row g-2 mb-3" method="GET">
+                <div class="col-auto">
+                    <select name="statut" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Tous les statuts</option>
+                        <option value="signalee" {{ 'selected' if request.args.get('statut') == 'signalee' }}>Signalee</option>
+                        <option value="en_diagnostic" {{ 'selected' if request.args.get('statut') == 'en_diagnostic' }}>En diagnostic</option>
+                        <option value="en_repair" {{ 'selected' if request.args.get('statut') == 'en_repair' }}>En reparations</option>
+                        <option value="resolue" {{ 'selected' if request.args.get('statut') == 'resolue' }}>Resolue</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-funnel"></i> Filtrer</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover datatable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Equipement</th>
+                            <th>Description</th>
+                            <th>Gravite</th>
+                            <th>Statut</th>
+                            <th>Date signalement</th>
+                            <th>Date resolution</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pannes %}
+                        <tr class="{{ 'table-danger' if p.gravite in ('grave','critique') and p.statut != 'resolue' }}">
+                            <td>#{{ p.id }}</td>
+                            <td>{{ p.equipement.nom if p.equipement else '-' }}</td>
+                            <td><small>{{ p.description[:50] }}{% if p.description|length > 50 %}...{% endif %}</small></td>
+                            <td><span class="badge bg-{{ 'danger' if p.gravite == 'critique' else 'warning' if p.gravite == 'grave' else 'info' if p.gravite == 'moyenne' else 'success' }}">{{ p.gravite }}</span></td>
+                            <td><span class="badge bg-{{ 'success' if p.statut == 'resolue' else 'danger' if p.statut == 'signalee' else 'warning' }}">{{ p.statut }}</span></td>
+                            <td><small>{{ p.date_signalement.strftime('%d/%m/%Y') if p.date_signalement else '-' }}</small></td>
+                            <td><small>{{ p.date_resolution.strftime('%d/%m/%Y') if p.date_resolution else '-' }}</small></td>
+                            <td>
+                                {% if p.statut != 'resolue' %}
+                                <a href="{{ url_for('pannes.resoudre', id=p.id) }}" class="btn btn-sm btn-success" title="Resoudre"><i class="bi bi-check-lg"></i></a>
+                                {% endif %}
+                                <a href="{{ url_for('pannes.modifier', id=p.id) }}" class="btn btn-sm btn-outline-warning" title="Modifier"><i class="bi bi-pencil"></i></a>
+                                <a href="{{ url_for('pannes.supprimer', id=p.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

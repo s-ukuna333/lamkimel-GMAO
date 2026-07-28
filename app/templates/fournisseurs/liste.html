@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titre %}Fournisseurs{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0"><i class="bi bi-truck"></i> Fournisseurs</h3>
+        <a href="{{ url_for('fournisseurs.ajouter') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter</a>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover datatable">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Telephone</th>
+                            <th>Equipements</th>
+                            <th>Pieces</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in fournisseurs %}
+                        <tr>
+                            <td><a href="{{ url_for('fournisseurs.details', id=f.id) }}">{{ f.nom }}</a></td>
+                            <td>{{ f.contact or '-' }}</td>
+                            <td>{{ f.email or '-' }}</td>
+                            <td>{{ f.telephone or '-' }}</td>
+                            <td><span class="badge bg-info">{{ f.equipements|length }}</span></td>
+                            <td><span class="badge bg-info">{{ f.pieces|length }}</span></td>
+                            <td>
+                                <a href="{{ url_for('fournisseurs.details', id=f.id) }}" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+                                <a href="{{ url_for('fournisseurs.modifier', id=f.id) }}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                                <a href="{{ url_for('fournisseurs.supprimer', id=f.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer ?')"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-muted text-center">Aucun fournisseur</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

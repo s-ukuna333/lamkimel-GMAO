@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <h3 class="mb-4"><i class="bi bi-calendar-check"></i> {{ titre }}</h3>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form method="POST" class="row g-3">
+                {{ form.hidden_tag() }}
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.equipement_id.label }}</label>
+                    {{ form.equipement_id(class="form-select") }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.titre.label }}</label>
+                    {{ form.titre(class="form-control") }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.type.label }}</label>
+                    {{ form.type(class="form-select") }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.periode_jours.label }}</label>
+                    {{ form.periode_jours(class="form-control") }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">{{ form.prochaine_date.label }}</label>
+                    {{ form.prochaine_date(class="form-control", type="date") }}
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check mt-4">
+                        {{ form.actif(class="form-check-input") }}
+                        <label class="form-check-label">{{ form.actif.label }}</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">{{ form.description.label }}</label>
+                    {{ form.description(class="form-control", rows="3") }}
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> {{ form.submit.label.text }}</button>
+                    <a href="{{ url_for('maintenances.liste') }}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

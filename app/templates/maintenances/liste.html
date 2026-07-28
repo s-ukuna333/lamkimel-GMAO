@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titre %}Maintenance preventive{% endblock %}
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0"><i class="bi bi-calendar-check"></i> Maintenance preventive</h3>
+        <div>
+            <a href="{{ url_for('maintenances.ajouter') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover datatable">
+                    <thead>
+                        <tr>
+                            <th>Titre</th>
+                            <th>Equipement</th>
+                            <th>Type</th>
+                            <th>Periode</th>
+                            <th>Prochaine date</th>
+                            <th>Derniere execution</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in maintenances %}
+                        <tr class="{{ 'table-danger' if m.est_en_retard() else '' }}">
+                            <td>{{ m.titre }}</td>
+                            <td>{{ m.equipement.nom if m.equipement else '-' }}</td>
+                            <td>{{ m.type }}</td>
+                            <td>Tous les {{ m.periode_jours }} jours</td>
+                            <td>
+                                {{ m.prochaine_date.strftime('%d/%m/%Y') if m.prochaine_date else '-' }}
+                                {% if m.est_en_retard() %}<span class="badge bg-danger">En retard</span>{% endif %}
+                            </td>
+                            <td>{{ m.derniere_execution.strftime('%d/%m/%Y') if m.derniere_execution else 'Jamais' }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if m.actif else 'secondary' }}">
+                                    {{ 'Actif' if m.actif else 'Inactif' }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('maintenances.executer', id=m.id) }}" class="btn btn-sm btn-success" onclick="return confirm('Executer cette maintenance ?')" title="Executer"><i class="bi bi-play-fill"></i></a>
+                                <a href="{{ url_for('maintenances.modifier', id=m.id) }}" class="btn btn-sm btn-outline-warning" title="Modifier"><i class="bi bi-pencil"></i></a>
+                                <a href="{{ url_for('maintenances.supprimer', id=m.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
